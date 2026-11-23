@@ -1,42 +1,43 @@
 import { createContext, useContext, useState } from 'react'
+import api, { errMsg } from '../api'
 
 const AuthContext = createContext(null)
 
-const read = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback }
-  catch { return fallback }
+const read = (key) => {
+  try { return JSON.parse(localStorage.getItem(key)) } catch { return null }
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => read("bc_user", null))
+  const [user, setUser] = useState(() => read("bc_user"))
 
-  const saveSession = (data) => {
-    const { password, ...safe } = data
-    setUser(safe)
-    localStorage.setItem("bc_user", JSON.stringify(safe))
-    return safe
+  const saveSession = ({ token, user }) => {
+    localStorage.setItem("bc_token", token)
+    localStorage.setItem("bc_user", JSON.stringify(user))
+    setUser(user)
+    return user
   }
 
-  const register = (data) => {
-    const users = read("bc_users", [])
-    if (users.some((u) => u.email === data.email)) {
-      return { ok: false, error: "Is email se account pehle se bana hua hai." }
+  const register = async (data) => {
+    try {
+      const res = await api.post("/auth/register", data)
+      return { ok: true, user: saveSession(res.data) }
+    } catch (e) {
+      return { ok: false, error: errMsg(e) }
     }
-    users.push(data)
-    localStorage.setItem("bc_users", JSON.stringify(users))
-    return { ok: true, user: saveSession(data) }
   }
 
-  const login = (email, password) => {
-    const found = read("bc_users", []).find(
-      (u) => u.email === email && u.password === password
-    )
-    if (!found) return { ok: false, error: "Email ya password galat hai." }
-    return { ok: true, user: saveSession(found) }
+  const login = async (email, password) => {
+    try {
+      const res = await api.post("/auth/login", { email, password })
+      return { ok: true, user: saveSession(res.data) }
+    } catch (e) {
+      return { ok: false, error: errMsg(e) }
+    }
   }
 
   const logout = () => {
     setUser(null)
+    localStorage.removeItem("bc_token")
     localStorage.removeItem("bc_user")
   }
 

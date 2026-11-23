@@ -26,7 +26,7 @@ export function StockProvider({ children }) {
   useEffect(() => localStorage.setItem("bc_banks", JSON.stringify(banks)), [banks])
   useEffect(() => localStorage.setItem("bc_requests", JSON.stringify(requests)), [requests])
 
-  // bank user ke liye bank entry banao agar nahi hai
+  // create a bank entry for a bank user if it doesn't exist yet
   const ensureBank = (user) =>
     setBanks((prev) =>
       prev.some((b) => b.ownerEmail === user.email)
@@ -47,6 +47,9 @@ export function StockProvider({ children }) {
       prev.map((b) => (b.id === bankId ? { ...b, stock, updatedAt: Date.now() } : b))
     )
 
+  const saveLocation = (bankId, lat, lng) =>
+    setBanks((prev) => prev.map((b) => (b.id === bankId ? { ...b, lat, lng } : b)))
+
   const addRequest = (req) =>
     setRequests((prev) => [{ ...req, id: Date.now(), status: "pending", createdAt: Date.now() }, ...prev])
 
@@ -54,7 +57,7 @@ export function StockProvider({ children }) {
     const req = requests.find((r) => r.id === id)
     setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
 
-    // fulfilled hone par stock se units kam karo
+    // when fulfilled, deduct the units from stock
     if (status === "fulfilled" && req) {
       setBanks((prev) =>
         prev.map((b) =>
@@ -71,7 +74,9 @@ export function StockProvider({ children }) {
   }
 
   return (
-    <StockContext.Provider value={{ banks, requests, ensureBank, saveStock, addRequest, setRequestStatus }}>
+    <StockContext.Provider
+      value={{ banks, requests, ensureBank, saveStock, saveLocation, addRequest, setRequestStatus }}
+    >
       {children}
     </StockContext.Provider>
   )

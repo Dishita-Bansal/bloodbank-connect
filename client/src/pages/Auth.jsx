@@ -4,9 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import { groups } from '../data/mockBanks'
 
 const roles = [
-  { id: "user", icon: "🧑", title: "Patient", desc: "Blood dhundo" },
-  { id: "donor", icon: "💉", title: "Donor", desc: "Blood donate karo" },
-  { id: "bank", icon: "🏥", title: "Blood Bank", desc: "Stock manage karo" },
+  { id: "user", icon: "🧑", title: "Patient", desc: "Find blood" },
+  { id: "donor", icon: "💉", title: "Donor", desc: "Donate blood" },
+  { id: "bank", icon: "🏥", title: "Blood Bank", desc: "Manage stock" },
 ]
 
 const input = "w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-red-400"
@@ -21,6 +21,7 @@ export default function Auth() {
   const [role, setRole] = useState(params.get("role") || "user")
   const [show, setShow] = useState(false)
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
     name: "", email: "", phone: "", city: "", password: "",
     bloodGroup: "", bankName: "", license: "",
@@ -33,21 +34,26 @@ export default function Auth() {
     navigate(`/${m}`)
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
+    setError("")
     const email = form.email.trim().toLowerCase()
 
     if (mode === "login") {
-      const res = login(email, form.password)
+      setLoading(true)
+      const res = await login(email, form.password)
+      setLoading(false)
       if (!res.ok) return setError(res.error)
       return navigate("/dashboard")
     }
 
-    if (form.password.length < 6) return setError("Password kam se kam 6 characters ka rakho.")
-    if (!/^\d{10}$/.test(form.phone)) return setError("Phone number 10 digit ka hona chahiye.")
-    if (role === "donor" && !form.bloodGroup) return setError("Blood group select karo.")
+    if (form.password.length < 6) return setError("Password must be at least 6 characters.")
+    if (!/^\d{10}$/.test(form.phone)) return setError("Phone number must be 10 digits.")
+    if (role === "donor" && !form.bloodGroup) return setError("Please select your blood group.")
 
-    const res = register({ ...form, email, role })
+    setLoading(true)
+    const res = await register({ ...form, email, role })
+    setLoading(false)
     if (!res.ok) return setError(res.error)
     navigate("/dashboard")
   }
@@ -58,11 +64,10 @@ export default function Auth() {
         <div className="text-center">
           <div className="mx-auto w-14 h-14 rounded-2xl bg-red-600 text-white flex items-center justify-center text-2xl">🩸</div>
           <h1 className="mt-3 text-2xl font-extrabold">
-            {mode === "login" ? "Welcome back" : "Account banao"}
+            {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
         </div>
 
-        {/* TABS */}
         <div className="mt-6 grid grid-cols-2 bg-gray-100 rounded-xl p-1">
           {[["login", "Login"], ["register", "Sign up"]].map(([m, label]) => (
             <button type="button" key={m} onClick={() => switchMode(m)}
@@ -76,7 +81,6 @@ export default function Auth() {
 
         {error && <div className="mt-5 bg-red-50 text-red-600 text-sm rounded-xl px-4 py-2">{error}</div>}
 
-        {/* ROLE (sirf sign up me) */}
         {mode === "register" && (
           <div className="mt-5 grid grid-cols-3 gap-3">
             {roles.map((r) => (
@@ -98,7 +102,7 @@ export default function Auth() {
               <input required placeholder={role === "bank" ? "Contact person name" : "Full name"}
                      value={form.name} onChange={set("name")} className={input} />
               <div className="grid sm:grid-cols-2 gap-4">
-                <input required placeholder="Phone (10 digit)" value={form.phone} onChange={set("phone")} className={input} />
+                <input required placeholder="Phone (10 digits)" value={form.phone} onChange={set("phone")} className={input} />
                 <input required placeholder="City" value={form.city} onChange={set("city")} className={input} />
               </div>
             </>
@@ -117,7 +121,7 @@ export default function Auth() {
 
           {mode === "register" && role === "donor" && (
             <div>
-              <p className="text-sm font-semibold text-gray-700 mb-2">Aapka blood group</p>
+              <p className="text-sm font-semibold text-gray-700 mb-2">Your blood group</p>
               <div className="grid grid-cols-4 gap-2">
                 {groups.map((g) => (
                   <button type="button" key={g} onClick={() => setForm({ ...form, bloodGroup: g })}
@@ -139,8 +143,9 @@ export default function Auth() {
           )}
         </div>
 
-        <button className="mt-6 w-full bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 active:scale-95 transition">
-          {mode === "login" ? "Login" : "Create Account"}
+        <button disabled={loading}
+          className="mt-6 w-full bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed">
+          {loading ? "Please wait..." : mode === "login" ? "Login" : "Create Account"}
         </button>
       </form>
     </div>

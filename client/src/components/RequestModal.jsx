@@ -25,7 +25,7 @@ export default function RequestModal({ bank, defaultGroup, onClose }) {
           <div className="text-center py-6">
             <div className="text-6xl">✅</div>
             <h3 className="mt-3 text-xl font-bold">Request Sent!</h3>
-            <p className="text-gray-500 text-sm mt-1">{bank.name} ke dashboard me aapki request pahunch gayi.</p>
+            <p className="text-gray-500 text-sm mt-1">Your request has been sent to {bank.name}.</p>
             <button onClick={onClose} className="mt-5 bg-red-600 text-white px-6 py-2 rounded-xl">Close</button>
           </div>
         ) : (

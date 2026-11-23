@@ -17,13 +17,15 @@ export default function BankDashboard() {
 
   const bank = banks.find((b) => b.ownerEmail === user.email)
   if (!bank) return null
-  return <Panel key={bank.id} bank={bank} user={user} />
+  return <Panel key={bank.id} bank={bank} />
 }
 
-function Panel({ bank, user }) {
-  const { requests, saveStock, setRequestStatus } = useStock()
+function Panel({ bank }) {
+  const { requests, saveStock, saveLocation, setRequestStatus } = useStock()
   const [draft, setDraft] = useState(bank.stock)
   const [saved, setSaved] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [locMsg, setLocMsg] = useState("")
 
   const myRequests = requests.filter((r) => r.bankId === bank.id)
   const pending = myRequests.filter((r) => r.status === "pending").length
@@ -40,6 +42,24 @@ function Panel({ bank, user }) {
     setTimeout(() => setSaved(false), 2500)
   }
 
+  const useMyLocation = () => {
+    if (!navigator.geolocation) return setLocMsg("Your browser does not support location.")
+    setLocating(true)
+    setLocMsg("")
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        saveLocation(bank.id, p.coords.latitude, p.coords.longitude)
+        setLocMsg("Location saved. Your pin on the map is now accurate.")
+        setLocating(false)
+      },
+      () => {
+        setLocMsg("Could not get your location. Please allow location access and try again.")
+        setLocating(false)
+      },
+      { timeout: 10000, enableHighAccuracy: true }
+    )
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       {/* HEADER */}
@@ -49,6 +69,23 @@ function Panel({ bank, user }) {
         <p className="mt-2 text-red-100 text-sm">
           📍 {bank.city} · 📞 {bank.phone} · Last updated {timeAgo(bank)}
         </p>
+      </div>
+
+      {/* LOCATION */}
+      <div className="mt-6 bg-white rounded-2xl shadow p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 className="font-bold">📍 Map Location</h2>
+          <p className="text-sm text-gray-500">
+            {bank.lat != null
+              ? `Saved: ${bank.lat.toFixed(4)}, ${bank.lng.toFixed(4)}`
+              : "Not set. Your pin is currently placed using your city only."}
+          </p>
+          {locMsg && <p className="text-xs text-blue-600 mt-1">{locMsg}</p>}
+        </div>
+        <button onClick={useMyLocation} disabled={locating}
+          className="border border-blue-600 text-blue-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-50 active:scale-95 transition disabled:opacity-50">
+          {locating ? "Locating..." : bank.lat != null ? "Update my location" : "Use my current location"}
+        </button>
       </div>
 
       {/* STATS */}
@@ -67,7 +104,7 @@ function Panel({ bank, user }) {
 
       {lowGroups.length > 0 && (
         <div className="mt-5 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-2xl px-5 py-3 text-sm">
-          ⚠️ Low stock alert: <b>{lowGroups.join(", ")}</b> ka stock 5 units se kam hai.
+          ⚠️ Low stock alert: <b>{lowGroups.join(", ")}</b> {lowGroups.length > 1 ? "have" : "has"} fewer than 5 units.
         </div>
       )}
 
@@ -75,7 +112,7 @@ function Panel({ bank, user }) {
         {/* STOCK EDITOR */}
         <div className="bg-white rounded-2xl shadow p-6">
           <h2 className="text-lg font-bold">📦 Update Stock</h2>
-          <p className="text-xs text-gray-400">Changes save karne ke baad Search page par live dikhenge.</p>
+          <p className="text-xs text-gray-400">Changes appear live on the Search page after you save.</p>
 
           <div className="mt-5 space-y-3">
             {groups.map((g) => (
@@ -109,7 +146,7 @@ function Panel({ bank, user }) {
           {myRequests.length === 0 ? (
             <div className="text-center text-gray-400 py-12">
               <div className="text-4xl">📭</div>
-              <p className="mt-2 text-sm">Abhi koi request nahi aayi.</p>
+              <p className="mt-2 text-sm">No requests yet.</p>
             </div>
           ) : (
             <div className="mt-4 space-y-3 max-h-[480px] overflow-y-auto pr-1">
@@ -142,7 +179,7 @@ function Panel({ bank, user }) {
                     {r.status === "accepted" && (
                       <button onClick={() => setRequestStatus(r.id, "fulfilled")}
                         className="flex-1 bg-red-600 text-white rounded-lg py-1.5 text-sm font-semibold hover:bg-red-700">
-                        Mark Fulfilled (stock kam hoga)
+                        Mark Fulfilled (deducts stock)
                       </button>
                     )}
                     {(r.status === "fulfilled" || r.status === "rejected") && (

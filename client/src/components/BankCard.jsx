@@ -4,7 +4,7 @@ import { timeAgo } from '../context/StockContext'
 
 const MAX = 40
 
-export default function BankCard({ bank, selectedGroup }) {
+export default function BankCard({ bank, selectedGroup, distance }) {
   const [showModal, setShowModal] = useState(false)
   const units = selectedGroup ? bank.stock[selectedGroup] : null
 
@@ -19,7 +19,10 @@ export default function BankCard({ bank, selectedGroup }) {
       <div className="flex justify-between items-start gap-3">
         <div>
           <h2 className="font-bold text-gray-800 leading-snug">{bank.name}</h2>
-          <p className="text-sm text-gray-500 mt-1">📍 {bank.city} · 🕒 Updated {timeAgo(bank)}</p>
+          <p className="text-sm text-gray-500 mt-1">
+  📍 {bank.city} · 🕒 Updated {timeAgo(bank)}
+  {distance != null && <span className="text-blue-600 font-semibold"> · {distance.toFixed(1)} km away</span>}
+</p>
         </div>
         {units !== null && (
           <span className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${badge(units)[1]}`}>
