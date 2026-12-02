@@ -11,11 +11,25 @@ import requestRoutes from './routes/requests.js'
 import donorRoutes from './routes/donors.js'
 import contactRoutes from './routes/contacts.js'
 import sosRoutes from './routes/sos.js'
-
 const app = express()
-app.use(cors({ origin: process.env.CLIENT_URL }))
-app.use(express.json())
 
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "https://bloodbank-connect.vercel.app"
+]
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(new Error("Not allowed by CORS"))
+    }
+  },
+  credentials: true
+}))
+
+app.use(express.json())
 app.get("/api/health", (req, res) => res.json({ ok: true }))
 app.use("/api/auth", authRoutes)
 app.use("/api/banks", bankRoutes)
