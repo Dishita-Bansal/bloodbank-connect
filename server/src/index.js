@@ -10,6 +10,7 @@ import bankRoutes from './routes/banks.js'
 import requestRoutes from './routes/requests.js'
 import donorRoutes from './routes/donors.js'
 import contactRoutes from './routes/contacts.js'
+import sosRoutes from './routes/sos.js'
 
 const app = express()
 app.use(cors({ origin: process.env.CLIENT_URL }))
@@ -21,6 +22,7 @@ app.use("/api/banks", bankRoutes)
 app.use("/api/requests", requestRoutes)
 app.use("/api/donors", donorRoutes)
 app.use("/api/contacts", contactRoutes)
+app.use("/api/sos", sosRoutes)
 
 app.use((err, req, res, next) => {
   console.error(err)

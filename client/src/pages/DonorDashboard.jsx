@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useDonors, getEligibility, COOLDOWN_DAYS } from '../context/DonorContext'
+import SosAlerts from '../components/SosAlerts'
 
 const urgencyColor = {
   Normal: "bg-gray-100 text-gray-600",
@@ -39,6 +40,7 @@ function Panel({ donor }) {
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-3xl p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
+          <SosAlerts />
           <p className="text-red-100 text-sm">Donor Dashboard</p>
           <h1 className="text-3xl font-extrabold mt-1">Hello, Donor! 👋</h1>
           <p className="mt-2 text-red-100 text-sm">Your availability controls whether patients can find you.</p>

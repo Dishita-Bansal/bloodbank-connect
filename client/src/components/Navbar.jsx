@@ -24,6 +24,7 @@ export default function Navbar() {
       <NavLink to="/donors" className={linkClass}>Find Donors</NavLink>
       {!user && <NavLink to="/register?role=donor" className={linkClass}>Become a Donor</NavLink>}
       {user && <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>}
+      {user && <NavLink to="/sos" className={linkClass}>🚨 SOS</NavLink>}
     </>
   )
 

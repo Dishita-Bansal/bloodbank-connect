@@ -6,6 +6,7 @@ import Search from './pages/Search'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import FindDonors from './pages/FindDonors'
+import Sos from './pages/Sos'
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/login" element={<Auth />} />
         <Route path="/register" element={<Auth />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/sos" element={<ProtectedRoute><Sos /></ProtectedRoute>} />
       </Routes>
     </div>
   )
