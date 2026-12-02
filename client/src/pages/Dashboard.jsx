@@ -7,6 +7,7 @@ const items = [
   ["🔍", "Find Blood", "/search", "Check live stock at nearby blood banks"],
   ["🧑‍🤝‍🧑", "Find Donors", "/donors", "Request contact with available donors"],
   ["🚨", "Send SOS", "#", "Coming soon"],
+  ["📩", "My Requests", "/my-requests", "Track your blood and donor requests"],
 ]
 
 export default function Dashboard() {

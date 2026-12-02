@@ -35,7 +35,7 @@ export default function Home() {
 
             {/* SEARCH CARD */}
             <div className="mt-8 bg-white p-5 rounded-2xl shadow-xl shadow-red-100">
-              <p className="text-sm font-semibold text-gray-700 mb-2">Blood group chuno</p>
+              <p className="text-sm font-semibold text-gray-700 mb-2">Choose a blood group</p>
               <div className="grid grid-cols-4 gap-2">
                 {groups.map((g) => (
                   <button

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext'
 import { useDonors, getEligibility, COOLDOWN_DAYS } from '../context/DonorContext'
 import SosAlerts from '../components/SosAlerts'
 
@@ -19,6 +20,7 @@ export default function DonorDashboard() {
 }
 
 function Panel({ donor }) {
+  const { user } = useAuth()
   const { incoming, toggleAvailable, addDonation, setContactStatus } = useDonors()
   const [form, setForm] = useState({ date: today(), bank: "", units: 1 })
   const [error, setError] = useState("")
@@ -38,12 +40,12 @@ function Panel({ donor }) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
+      {/* HEADER */}
       <div className="bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-3xl p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <SosAlerts />
           <p className="text-red-100 text-sm">Donor Dashboard</p>
-          <h1 className="text-3xl font-extrabold mt-1">Hello, Donor! 👋</h1>
-          <p className="mt-2 text-red-100 text-sm">Your availability controls whether patients can find you.</p>
+          <h1 className="text-3xl font-extrabold mt-1">Hello, {user.name}! 👋</h1>
+          <p className="mt-2 text-red-100 text-sm">📍 {user.city} · Blood group {user.bloodGroup}</p>
         </div>
         <button onClick={toggleAvailable}
           className={`flex items-center gap-3 rounded-full px-5 py-2.5 font-semibold transition active:scale-95 ${
@@ -54,7 +56,11 @@ function Panel({ donor }) {
         </button>
       </div>
 
+      {/* SOS ALERTS */}
+      <SosAlerts />
+
       <div className="mt-6 grid lg:grid-cols-2 gap-6">
+        {/* ELIGIBILITY */}
         <div className="bg-white rounded-2xl shadow p-6">
           <h2 className="text-lg font-bold">✅ Eligibility Check</h2>
           <div className={`mt-4 rounded-xl p-4 ${elig.eligible ? "bg-green-50 text-green-800" : "bg-yellow-50 text-yellow-800"}`}>
@@ -102,6 +108,7 @@ function Panel({ donor }) {
           </form>
         </div>
 
+        {/* CONTACT REQUESTS */}
         <div className="bg-white rounded-2xl shadow p-6">
           <h2 className="text-lg font-bold">📩 Contact Requests {pending > 0 && (
             <span className="ml-2 text-xs bg-red-600 text-white rounded-full px-2 py-0.5">{pending} new</span>
@@ -149,6 +156,7 @@ function Panel({ donor }) {
         </div>
       </div>
 
+      {/* HISTORY */}
       <div className="mt-6 bg-white rounded-2xl shadow p-6">
         <h2 className="text-lg font-bold">📅 Donation History</h2>
         {history.length === 0 ? (

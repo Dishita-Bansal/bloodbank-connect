@@ -7,6 +7,7 @@ import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import FindDonors from './pages/FindDonors'
 import Sos from './pages/Sos'
+import MyRequests from './pages/MyRequests'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/register" element={<Auth />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/sos" element={<ProtectedRoute><Sos /></ProtectedRoute>} />
+        <Route path="/my-requests" element={<ProtectedRoute><MyRequests /></ProtectedRoute>} />
       </Routes>
     </div>
   )
