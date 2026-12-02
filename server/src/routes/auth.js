@@ -4,8 +4,8 @@ import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import Bank from '../models/Bank.js'
 import Donor from '../models/Donor.js'
-import { GROUPS } from '../models/Bank.js'
 import { protect } from '../middleware/auth.js'
+import { validateRegistration } from '../utils/validate.js'
 
 const router = Router()
 const sign = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" })
@@ -14,16 +14,10 @@ router.post("/register", async (req, res, next) => {
   try {
     const { name, email, phone, city, password, role = "user", bloodGroup, bankName, license } = req.body
 
-    if (!name || !email || !phone || !city || !password)
-      return res.status(400).json({ message: "Please fill in all required fields." })
-    if (password.length < 6)
-      return res.status(400).json({ message: "Password must be at least 6 characters." })
-    if (!/^\d{10}$/.test(phone))
-      return res.status(400).json({ message: "Phone number must be 10 digits." })
-    if (!["user", "donor", "bank"].includes(role))
-      return res.status(400).json({ message: "Invalid role." })
-    if (role === "donor" && !GROUPS.includes(bloodGroup))
-      return res.status(400).json({ message: "Please select your blood group." })
+    // validation (white box tested function)
+    const problem = validateRegistration(req.body)
+    if (problem) return res.status(400).json({ message: problem })
+
     if (role === "bank" && (!bankName || !license))
       return res.status(400).json({ message: "Blood bank name and license are required." })
 

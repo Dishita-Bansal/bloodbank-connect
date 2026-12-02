@@ -26,6 +26,17 @@ function Panel({ bank }) {
   const [saved, setSaved] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locMsg, setLocMsg] = useState("")
+  const [latInput, setLatInput] = useState(bank.lat ?? "")
+const [lngInput, setLngInput] = useState(bank.lng ?? "")
+
+const saveManual = async () => {
+  const lat = parseFloat(latInput)
+  const lng = parseFloat(lngInput)
+  if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180)
+    return setLocMsg("Please enter valid latitude (-90 to 90) and longitude (-180 to 180).")
+  const res = await saveLocation(bank.id, lat, lng)
+  setLocMsg(res.ok ? "Location saved. Your pin on the map is now accurate." : res.error)
+}
 
   const myRequests = requests.filter((r) => r.bankId === bank.id)
   const pending = myRequests.filter((r) => r.status === "pending").length
@@ -72,21 +83,41 @@ function Panel({ bank }) {
       </div>
 
       {/* LOCATION */}
-      <div className="mt-6 bg-white rounded-2xl shadow p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 className="font-bold">📍 Map Location</h2>
-          <p className="text-sm text-gray-500">
-            {bank.lat != null
-              ? `Saved: ${bank.lat.toFixed(4)}, ${bank.lng.toFixed(4)}`
-              : "Not set. Your pin is currently placed using your city only."}
-          </p>
-          {locMsg && <p className="text-xs text-blue-600 mt-1">{locMsg}</p>}
-        </div>
-        <button onClick={useMyLocation} disabled={locating}
-          className="border border-blue-600 text-blue-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-50 active:scale-95 transition disabled:opacity-50">
-          {locating ? "Locating..." : bank.lat != null ? "Update my location" : "Use my current location"}
-        </button>
-      </div>
+      {/* LOCATION */}
+<div className="mt-6 bg-white rounded-2xl shadow p-5">
+  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div>
+      <h2 className="font-bold">📍 Map Location</h2>
+      <p className="text-sm text-gray-500">
+        {bank.lat != null
+          ? `Saved: ${bank.lat.toFixed(4)}, ${bank.lng.toFixed(4)}`
+          : "Not set. Your pin is currently placed using your city only."}
+      </p>
+      {locMsg && <p className="text-xs text-blue-600 mt-1">{locMsg}</p>}
+    </div>
+    <button onClick={useMyLocation} disabled={locating}
+      className="border border-blue-600 text-blue-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-50 active:scale-95 transition disabled:opacity-50">
+      {locating ? "Locating..." : bank.lat != null ? "Update with my location" : "Use my current location"}
+    </button>
+  </div>
+
+  <div className="mt-4 border-t border-gray-100 pt-4">
+    <p className="text-sm font-semibold text-gray-700">Or enter coordinates manually</p>
+    <div className="mt-2 flex flex-col sm:flex-row gap-3">
+      <input value={latInput} onChange={(e) => setLatInput(e.target.value)} placeholder="Latitude (e.g. 30.3398)"
+        className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-400" />
+      <input value={lngInput} onChange={(e) => setLngInput(e.target.value)} placeholder="Longitude (e.g. 76.3869)"
+        className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-400" />
+      <button onClick={saveManual}
+        className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 active:scale-95 transition">
+        Save
+      </button>
+    </div>
+    <p className="mt-2 text-xs text-gray-400">
+      Tip: open Google Maps, right-click your blood bank's location, and click the coordinates to copy them.
+    </p>
+  </div>
+</div>
 
       {/* STATS */}
       <div className="mt-6 grid grid-cols-3 gap-4">
