@@ -6,6 +6,7 @@ import Bank from '../models/Bank.js'
 import Donor from '../models/Donor.js'
 import { protect } from '../middleware/auth.js'
 import { validateRegistration } from '../utils/validate.js'
+import { isCode } from '../utils/phone.js'
 
 const router = Router()
 const sign = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" })
@@ -28,6 +29,7 @@ router.post("/register", async (req, res, next) => {
       name, email, phone, city, role,
       bloodGroup: role === "donor" ? bloodGroup : undefined,
       bankName: role === "bank" ? bankName : undefined,
+      countryCode: isCode(req.body.countryCode) ? req.body.countryCode : "+91",
       license: role === "bank" ? license : undefined,
       password: await bcrypt.hash(password, 10),
     })

@@ -2,6 +2,7 @@ import { Router } from 'express'
 import ContactRequest from '../models/ContactRequest.js'
 import Donor from '../models/Donor.js'
 import { protect, allow } from '../middleware/auth.js'
+import { isPhone, isCode } from '../utils/phone.js'
 
 const router = Router()
 
@@ -13,7 +14,8 @@ router.post("/", protect, async (req, res, next) => {
     if (!donor) return res.status(404).json({ message: "Donor not found." })
     if (String(donor.user) === String(req.user._id))
       return res.status(400).json({ message: "You cannot contact yourself." })
-    if (!phone) return res.status(400).json({ message: "Your phone number is required." })
+    if (!isPhone(phone) || !isCode(countryCode))
+  return res.status(400).json({ message: "Phone number must be exactly 10 digits." })
 
     const existing = await ContactRequest.findOne({ donor: donorId, from: req.user._id, status: { $in: ["pending", "accepted"] } })
     if (existing) return res.status(409).json({ message: "You already have an active request with this donor." })

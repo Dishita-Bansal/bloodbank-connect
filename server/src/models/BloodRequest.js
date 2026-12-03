@@ -4,6 +4,7 @@ const schema = new mongoose.Schema({
   bank: { type: mongoose.Schema.Types.ObjectId, ref: "Bank", required: true },
   requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   patient: { type: String, required: true },
+  countryCode: { type: String, default: "+91" },
   phone: { type: String, required: true },
   group: { type: String, required: true },
   units: { type: Number, required: true, min: 1 },

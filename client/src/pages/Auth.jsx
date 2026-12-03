@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { groups } from '../data/mockBanks'
+import PhoneInput from '../components/PhoneInput'
 
 const roles = [
   { id: "user", icon: "🧑", title: "Patient", desc: "Find blood" },
@@ -23,7 +24,7 @@ export default function Auth() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
-    name: "", email: "", phone: "", city: "", password: "",
+    name: "", email: "", countryCode: "+91", phone: "", city: "", password: "",
     bloodGroup: "", bankName: "", license: "",
   })
 
@@ -48,7 +49,7 @@ export default function Auth() {
     }
 
     if (form.password.length < 6) return setError("Password must be at least 6 characters.")
-    if (!/^\d{10}$/.test(form.phone)) return setError("Phone number must be 10 digits.")
+    if (!/^\d{10}$/.test(form.phone)) return setError("Phone number must be exactly 10 digits.")
     if (role === "donor" && !form.bloodGroup) return setError("Please select your blood group.")
 
     setLoading(true)
@@ -101,10 +102,13 @@ export default function Auth() {
             <>
               <input required placeholder={role === "bank" ? "Contact person name" : "Full name"}
                      value={form.name} onChange={set("name")} className={input} />
-              <div className="grid sm:grid-cols-2 gap-4">
-                <input required placeholder="Phone (10 digits)" value={form.phone} onChange={set("phone")} className={input} />
-                <input required placeholder="City" value={form.city} onChange={set("city")} className={input} />
-              </div>
+              <PhoneInput
+                code={form.countryCode}
+                onCode={(c) => setForm({ ...form, countryCode: c })}
+                value={form.phone}
+                onChange={(v) => setForm({ ...form, phone: v })}
+              />
+              <input required placeholder="City" value={form.city} onChange={set("city")} className={input} />
             </>
           )}
 

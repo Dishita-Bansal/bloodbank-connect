@@ -6,6 +6,7 @@ const schema = new mongoose.Schema({
   phone: { type: String, required: true },
   group: { type: String, required: true },
   units: { type: Number, required: true, min: 1 },
+  countryCode: { type: String, default: "+91" },
   hospital: String,
   city: { type: String, required: true },
   message: String,
